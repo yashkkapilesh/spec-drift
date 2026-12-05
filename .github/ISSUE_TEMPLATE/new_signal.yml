@@ -1,0 +1,29 @@
+name: New mapping signal or unit
+description: Propose a new way to link code to requirements, or a unit / constant style spec-drift should read
+labels: [signal]
+body:
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Kind
+      options: [mapping signal, unit or quantity phrase, constant / assignment syntax, requirement syntax, noise file pattern]
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: Requirement text and code that SHOULD be linked (or measured)
+      render: markdown
+    validations:
+      required: true
+  - type: textarea
+    id: negative
+    attributes:
+      label: Examples that should NOT be linked
+      render: markdown
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why is this a reliable, deterministic signal?

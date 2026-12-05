@@ -1,0 +1,24 @@
+# .github/workflows/spec-drift.yml: inspect every pull request against its spec.
+name: Spec drift
+on:
+  pull_request:
+permissions:
+  contents: read
+  pull-requests: write     # to post the report as one PR comment
+  security-events: write   # only needed for the SARIF upload
+jobs:
+  spec-drift:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 0
+      - uses: yashkkapilesh/spec-drift@v0.1.0
+        with:
+          # spec: docs/specs/team-invites.md   # optional: otherwise found from the PR description
+          max-contradictions: '0'
+          sarif: spec-drift.sarif
+      - uses: github/codeql-action/upload-sarif@ff0a06e83cb2de871e5a09832bc6a81e7276941f # v3.28.18
+        if: always()
+        with:
+          sarif_file: spec-drift.sarif

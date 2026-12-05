@@ -1,0 +1,201 @@
+diff --git a/package-lock.json b/package-lock.json
+index 85f080c..ce9f91f 100644
+--- a/package-lock.json
++++ b/package-lock.json
+@@ -2,6 +2,6 @@
+   "name": "acme-app",
+   "lockfileVersion": 3,
+   "packages": {
+-    "node_modules/nanoid": { "version": "5.0.6" }
++    "node_modules/nanoid": { "version": "5.0.7" }
+   }
+ }
+diff --git a/src/analytics/track.ts b/src/analytics/track.ts
+new file mode 100644
+index 0000000..642aef6
+--- /dev/null
++++ b/src/analytics/track.ts
+@@ -0,0 +1,9 @@
++import { analytics } from "../vendor/analytics";
++
++export function trackInviteSent(workspaceId: string, channel: "email" | "link") {
++  analytics.capture("invite_sent", { workspaceId, channel });
++}
++
++export function trackInviteAccepted(workspaceId: string, daysToAccept: number) {
++  analytics.capture("invite_accepted", { workspaceId, daysToAccept });
++}
+diff --git a/src/auth/password.ts b/src/auth/password.ts
+index cc78902..f1eab84 100644
+--- a/src/auth/password.ts
++++ b/src/auth/password.ts
+@@ -1,4 +1,7 @@
++export const MIN_PASSWORD_LENGTH = 12;
++
+ export function validatePassword(password: string): string | null {
+   if (!password) return "Password is required";
++  if (password.length < MIN_PASSWORD_LENGTH) return `Use at least ${MIN_PASSWORD_LENGTH} characters`;
+   return null;
+ }
+diff --git a/src/emails/invite-email.ts b/src/emails/invite-email.ts
+new file mode 100644
+index 0000000..8ed8326
+--- /dev/null
++++ b/src/emails/invite-email.ts
+@@ -0,0 +1,11 @@
++import { mailer } from "../mailer";
++import { INVITE_FROM_ADDRESS } from "../invites/config";
++
++export async function sendInviteEmail(o: { to: string; workspaceName: string; inviterName: string; token: string }) {
++  await mailer.send({
++    from: INVITE_FROM_ADDRESS,
++    to: o.to,
++    subject: `${o.inviterName} invited you to ${o.workspaceName}`,
++    text: `${o.inviterName} invited you to join ${o.workspaceName}. Accept: https://app.example.com/invite/${o.token}`,
++  });
++}
+diff --git a/src/invites/config.ts b/src/invites/config.ts
+index 0febbb2..5214bd8 100644
+--- a/src/invites/config.ts
++++ b/src/invites/config.ts
+@@ -1,3 +1,6 @@
+ // Invite settings shared by the API and the background jobs.
+-export const INVITE_TTL_DAYS = 14;
++export const INVITE_TTL_DAYS = 7; // shortened after the security review
+ export const INVITE_FROM_ADDRESS = "invites@example.com";
++export const MAX_INVITES_PER_DAY = 50;
++export const PENDING_INVITES_PAGE_SIZE = 20;
++export const INVITE_TOKEN_BYTES = 32;
+diff --git a/src/invites/domain-allowlist.ts b/src/invites/domain-allowlist.ts
+new file mode 100644
+index 0000000..5bed60d
+--- /dev/null
++++ b/src/invites/domain-allowlist.ts
+@@ -0,0 +1,10 @@
++import { db } from "../db";
++
++// People with an email on one of the workspace's verified domains join without an invite.
++export async function autoJoinByDomain(user: User) {
++  const domain = user.email.split("@")[1].toLowerCase();
++  const workspace = await db.workspaces.findOne({ verifiedDomains: domain });
++  if (!workspace || !workspace.autoJoinEnabled) return null;
++  await db.members.insert({ workspaceId: workspace.id, userId: user.id, role: "member" });
++  return workspace;
++}
+diff --git a/src/invites/service.ts b/src/invites/service.ts
+index 5ced786..815e185 100644
+--- a/src/invites/service.ts
++++ b/src/invites/service.ts
+@@ -1,6 +1,49 @@
++import { randomBytes } from "node:crypto";
+ import { db } from "../db";
+-import { INVITE_TTL_DAYS } from "./config";
++import { sendInviteEmail } from "../emails/invite-email";
++import { INVITE_TOKEN_BYTES, INVITE_TTL_DAYS, MAX_INVITES_PER_DAY, PENDING_INVITES_PAGE_SIZE } from "./config";
++
++const DAY_MS = 24 * 60 * 60 * 1000;
+ 
+ export async function findInvite(token: string) {
+   return db.invites.findOne({ token });
+ }
++
++export async function sendInvite(workspace: Workspace, inviter: Member, email: string) {
++  const sentToday = await db.invites.countSince(workspace.id, Date.now() - DAY_MS);
++  if (sentToday >= MAX_INVITES_PER_DAY) {
++    throw new LimitError(`You can send ${MAX_INVITES_PER_DAY} invites per day`);
++  }
++  const invite = await db.invites.insert({
++    workspaceId: workspace.id,
++    email,
++    token: randomBytes(INVITE_TOKEN_BYTES).toString("base64url"),
++    status: "pending",
++    expiresAt: Date.now() + INVITE_TTL_DAYS * DAY_MS,
++  });
++  await sendInviteEmail({ to: email, workspaceName: workspace.name, inviterName: inviter.name, token: invite.token });
++  return invite;
++}
++
++export async function resendInvite(invite: Invite) {
++  const expiresAt = Date.now() + INVITE_TTL_DAYS * DAY_MS;
++  await db.invites.update(invite.id, { expiresAt, resentAt: Date.now() });
++  await sendInviteEmail({ to: invite.email, workspaceName: invite.workspaceName, inviterName: invite.inviterName, token: invite.token });
++}
++
++export async function revokeInvite(id: string) {
++  await db.invites.update(id, { status: "revoked" });
++}
++
++export async function markBounced(token: string) {
++  await db.invites.updateByToken(token, { status: "undeliverable" });
++}
++
++export async function listPendingInvites(workspaceId: string, page: number) {
++  return db.invites.page({ workspaceId, status: ["pending", "undeliverable"] }, page, PENDING_INVITES_PAGE_SIZE);
++}
++
++export async function acceptInvite(invite: Invite, user: User) {
++  await db.members.insert({ workspaceId: invite.workspaceId, userId: user.id, role: "member" });
++  await db.invites.update(invite.id, { status: "accepted", acceptedAt: Date.now() });
++}
+diff --git a/src/routes/invites.ts b/src/routes/invites.ts
+index 0c49040..2cfe6a3 100644
+--- a/src/routes/invites.ts
++++ b/src/routes/invites.ts
+@@ -1,3 +1,24 @@
+ import { Router } from "express";
++import { requireAdmin } from "../auth/require-admin";
++import { listPendingInvites, resendInvite, revokeInvite, sendInvite } from "../invites/service";
+ 
+ export const invites = Router();
++
++invites.post("/api/invites", requireAdmin, async (req, res) => {
++  const invite = await sendInvite(req.workspace, req.member, req.body.email);
++  res.status(201).json(invite);
++});
++
++invites.get("/api/invites", requireAdmin, async (req, res) => {
++  res.json(await listPendingInvites(req.workspace.id, Number(req.query.page ?? 1)));
++});
++
++invites.post("/api/invites/:id/resend", requireAdmin, async (req, res) => {
++  await resendInvite(await req.loadInvite(req.params.id));
++  res.status(204).end();
++});
++
++invites.delete("/api/invites/:id", requireAdmin, async (req, res) => {
++  await revokeInvite(req.params.id);
++  res.status(204).end();
++});
+diff --git a/test/invites.test.ts b/test/invites.test.ts
+new file mode 100644
+index 0000000..fefa49e
+--- /dev/null
++++ b/test/invites.test.ts
+@@ -0,0 +1,27 @@
++import { describe, expect, it } from "vitest";
++import { acceptInvite, resendInvite, revokeInvite, sendInvite } from "../src/invites/service";
++
++describe("invites", () => {
++  it("stops an admin after 50 invites in a day", async () => {
++    const ws = await workspaceWithInvitesSentToday(50);
++    await expect(sendInvite(ws, admin, "new@example.com")).rejects.toThrow("50 invites per day");
++  });
++
++  it("resend resets the expiry window", async () => {
++    const invite = await pendingInvite({ expiresAt: Date.now() + 1000 });
++    await resendInvite(invite);
++    expect((await reload(invite)).expiresAt).toBeGreaterThan(Date.now() + 6 * 24 * 3600 * 1000);
++  });
++
++  it("revokes a pending invite", async () => {
++    const invite = await pendingInvite();
++    await revokeInvite(invite.id);
++    expect((await reload(invite)).status).toBe("revoked");
++  });
++
++  it("adds an accepted invitee as a member", async () => {
++    const invite = await pendingInvite();
++    await acceptInvite(invite, user);
++    expect(await roleOf(user)).toBe("member");
++  });
++});

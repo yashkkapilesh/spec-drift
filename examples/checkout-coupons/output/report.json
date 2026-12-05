@@ -1,0 +1,300 @@
+{
+  "tool": "spec-drift",
+  "version": "0.1.0",
+  "spec": "specs/coupons.feature",
+  "specFound": "Spec: trailer in a commit message",
+  "change": "main..coupons",
+  "changeTitle": "",
+  "title": "Coupon codes at checkout",
+  "finding": "Built as specified: 5 of 5 requirements in tolerance",
+  "summary": {
+    "requirements": 5,
+    "covered": 5,
+    "contradicted": 0,
+    "untouched": 0,
+    "unspecified": 0,
+    "tested": 4,
+    "fidelity": 100,
+    "coverage": 100,
+    "files": 2,
+    "ignoredFiles": 0,
+    "chunks": 8,
+    "measured": 2
+  },
+  "options": {
+    "threshold": 0.5,
+    "expectAll": false
+  },
+  "requirements": [
+    {
+      "n": 1,
+      "id": "AC-1",
+      "line": 4,
+      "section": "",
+      "kind": "scenario",
+      "text": "Apply a valid coupon: Given a cart with a subtotal of 100 dollars When the shopper applies the coupon SPRING10 Then the order total is reduced by the coupon discount",
+      "status": "covered",
+      "confidence": 0.878,
+      "tested": true,
+      "claimed": false,
+      "nominal": [],
+      "measurements": [],
+      "evidence": [
+        {
+          "file": "tests/test_coupons.py",
+          "line": 6,
+          "label": "test: test valid coupon reduces the order total",
+          "test": true,
+          "score": 0.878,
+          "signals": [
+            {
+              "kind": "test",
+              "weight": 0.878,
+              "detail": "shares app, valid, coupon, spring10"
+            }
+          ]
+        },
+        {
+          "file": "src/checkout/coupons.py",
+          "line": 17,
+          "label": "apply_coupon",
+          "test": false,
+          "score": 0.804,
+          "signals": [
+            {
+              "kind": "terms",
+              "weight": 0.804,
+              "detail": "shares app, valid, coupon, subtotal"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "n": 2,
+      "id": "AC-2",
+      "line": 9,
+      "section": "",
+      "kind": "scenario",
+      "text": "Coupon codes are case-insensitive: When the shopper applies the coupon \"spring10\" Then the code is treated the same as \"SPRING10\"",
+      "status": "covered",
+      "confidence": 0.795,
+      "tested": true,
+      "claimed": false,
+      "nominal": [],
+      "measurements": [],
+      "evidence": [
+        {
+          "file": "tests/test_coupons.py",
+          "line": 11,
+          "label": "test: test coupon codes are case insensitive",
+          "test": true,
+          "score": 0.795,
+          "signals": [
+            {
+              "kind": "test",
+              "weight": 0.795,
+              "detail": "shares coupon, cod, cas, insensitiv"
+            }
+          ]
+        },
+        {
+          "file": "src/checkout/coupons.py",
+          "line": 12,
+          "label": "normalize_code",
+          "test": false,
+          "score": 0.657,
+          "signals": [
+            {
+              "kind": "terms",
+              "weight": 0.624,
+              "detail": "shares coupon, cod, cas, insensitiv"
+            },
+            {
+              "kind": "name",
+              "weight": 0.088,
+              "detail": "name normalize_code"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "n": 3,
+      "id": "AC-3",
+      "line": 13,
+      "section": "",
+      "kind": "scenario",
+      "text": "Reject an expired coupon: Given the coupon WINTER expired yesterday When the shopper applies it Then the shopper sees \"This code has expired\"",
+      "status": "covered",
+      "confidence": 0.876,
+      "tested": true,
+      "claimed": false,
+      "nominal": [],
+      "measurements": [],
+      "evidence": [
+        {
+          "file": "src/checkout/coupons.py",
+          "line": 17,
+          "label": "apply_coupon",
+          "test": false,
+          "score": 0.876,
+          "signals": [
+            {
+              "kind": "identifier",
+              "weight": 0.8,
+              "detail": "shows \"This code has expired\""
+            },
+            {
+              "kind": "terms",
+              "weight": 0.379,
+              "detail": "shares expir, coupon, app, cod"
+            }
+          ]
+        },
+        {
+          "file": "tests/test_coupons.py",
+          "line": 16,
+          "label": "test: test expired coupon is rejected",
+          "test": true,
+          "score": 0.675,
+          "signals": [
+            {
+              "kind": "test",
+              "weight": 0.675,
+              "detail": "shares reject, expir, coupon, winter"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "n": 4,
+      "id": "AC-4",
+      "line": 18,
+      "section": "",
+      "kind": "scenario",
+      "text": "One coupon per order: Given an order that already has a coupon When the shopper applies a second coupon Then the order keeps at most 1 coupon",
+      "status": "covered",
+      "confidence": 0.85,
+      "tested": false,
+      "claimed": false,
+      "nominal": [
+        {
+          "value": 1,
+          "unit": "coupon",
+          "op": "max",
+          "dimension": "count"
+        }
+      ],
+      "measurements": [
+        {
+          "constant": "MAX_COUPONS_PER_ORDER",
+          "expr": "1",
+          "value": "1 coupon",
+          "nominal": "≤ 1 coupon",
+          "pass": true,
+          "file": "src/checkout/coupons.py",
+          "line": 5,
+          "previous": null
+        }
+      ],
+      "evidence": [
+        {
+          "file": "src/checkout/coupons.py",
+          "line": 5,
+          "label": "MAX_COUPONS_PER_ORDER",
+          "test": false,
+          "score": 0.85,
+          "signals": [
+            {
+              "kind": "constant",
+              "weight": 0.85,
+              "detail": "MAX_COUPONS_PER_ORDER = 1"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "n": 5,
+      "id": "AC-5",
+      "line": 23,
+      "section": "",
+      "kind": "scenario",
+      "text": "Discount is capped: Given a coupon worth 70 percent When the shopper applies it Then the discount is at most 50 percent of the subtotal",
+      "status": "covered",
+      "confidence": 0.85,
+      "tested": true,
+      "claimed": false,
+      "nominal": [
+        {
+          "value": 50,
+          "unit": "%",
+          "op": "max",
+          "dimension": "percent"
+        }
+      ],
+      "measurements": [
+        {
+          "constant": "MAX_DISCOUNT_PERCENT",
+          "expr": "50",
+          "value": "50%",
+          "nominal": "≤ 50%",
+          "pass": true,
+          "file": "src/checkout/coupons.py",
+          "line": 4,
+          "previous": null
+        }
+      ],
+      "evidence": [
+        {
+          "file": "src/checkout/coupons.py",
+          "line": 4,
+          "label": "MAX_DISCOUNT_PERCENT",
+          "test": false,
+          "score": 0.85,
+          "signals": [
+            {
+              "kind": "constant",
+              "weight": 0.85,
+              "detail": "MAX_DISCOUNT_PERCENT = 50"
+            }
+          ]
+        },
+        {
+          "file": "src/checkout/coupons.py",
+          "line": 17,
+          "label": "apply_coupon",
+          "test": false,
+          "score": 0.56,
+          "signals": [
+            {
+              "kind": "terms",
+              "weight": 0.56,
+              "detail": "shares discount, coupon, percent, app"
+            }
+          ]
+        },
+        {
+          "file": "tests/test_coupons.py",
+          "line": 21,
+          "label": "test: test discount is capped at half the subtotal",
+          "test": true,
+          "score": 0.56,
+          "signals": [
+            {
+              "kind": "test",
+              "weight": 0.56,
+              "detail": "shares discount, capp, coupon, app"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "unspecified": [],
+  "specChanged": null,
+  "claimedMissing": [],
+  "llm": []
+}

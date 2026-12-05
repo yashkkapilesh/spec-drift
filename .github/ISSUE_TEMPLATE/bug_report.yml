@@ -1,0 +1,33 @@
+name: Bug report
+description: Something went wrong (wrong mapping, missed requirement, false contradiction, crash)
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: Include the command you ran and the output (spec-drift check ... --format json helps).
+    validations:
+      required: true
+  - type: textarea
+    id: spec
+    attributes:
+      label: Minimal spec excerpt
+      description: The requirement(s) involved. Please remove anything confidential.
+      render: markdown
+  - type: textarea
+    id: diff
+    attributes:
+      label: Minimal diff excerpt
+      render: diff
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+  - type: input
+    id: version
+    attributes:
+      label: spec-drift version and Node version
+      placeholder: "spec-drift 0.1.0, node 22.x, macOS"
+    validations:
+      required: true

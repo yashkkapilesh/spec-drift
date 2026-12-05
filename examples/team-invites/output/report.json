@@ -1,0 +1,970 @@
+{
+  "tool": "spec-drift",
+  "version": "0.1.0",
+  "spec": "docs/specs/team-invites.md",
+  "specFound": "link in PR description",
+  "change": "PR #142",
+  "changeTitle": "Team invites: send, resend and revoke",
+  "title": "Team invites",
+  "finding": "INV-3 is out of tolerance",
+  "summary": {
+    "requirements": 16,
+    "covered": 10,
+    "contradicted": 1,
+    "untouched": 5,
+    "unspecified": 2,
+    "tested": 3,
+    "fidelity": 77,
+    "coverage": 69,
+    "files": 8,
+    "ignoredFiles": 1,
+    "chunks": 25,
+    "measured": 5
+  },
+  "options": {
+    "threshold": 0.5,
+    "expectAll": false
+  },
+  "requirements": [
+    {
+      "n": 1,
+      "id": "INV-1",
+      "line": 14,
+      "section": "Sending invites",
+      "kind": "modal",
+      "text": "Admins must be able to invite teammates by email from the Members page.",
+      "status": "covered",
+      "confidence": 0.548,
+      "tested": false,
+      "claimed": true,
+      "nominal": [],
+      "measurements": [],
+      "evidence": [
+        {
+          "file": "src/routes/invites.ts",
+          "line": 7,
+          "label": "invites.post /api/invites",
+          "test": false,
+          "score": 0.548,
+          "signals": [
+            {
+              "kind": "terms",
+              "weight": 0.498,
+              "detail": "shares admin, invit, email, member"
+            },
+            {
+              "kind": "claimed",
+              "weight": 0.1,
+              "detail": "PR description claims INV-1"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "n": 2,
+      "id": "INV-2",
+      "line": 15,
+      "section": "Sending invites",
+      "kind": "modal",
+      "text": "An admin can send at most 50 invites per day per workspace.",
+      "status": "covered",
+      "confidence": 0.915,
+      "tested": true,
+      "claimed": true,
+      "nominal": [
+        {
+          "value": 50,
+          "unit": "invites",
+          "op": "max",
+          "dimension": "count"
+        }
+      ],
+      "measurements": [
+        {
+          "constant": "MAX_INVITES_PER_DAY",
+          "expr": "50",
+          "value": "50 invites",
+          "nominal": "≤ 50 invites",
+          "pass": true,
+          "file": "src/invites/config.ts",
+          "line": 4,
+          "previous": null
+        }
+      ],
+      "evidence": [
+        {
+          "file": "src/invites/service.ts",
+          "line": 11,
+          "label": "sendInvite",
+          "test": false,
+          "score": 0.915,
+          "signals": [
+            {
+              "kind": "terms",
+              "weight": 0.855,
+              "detail": "shares send, invit, day, workspac"
+            },
+            {
+              "kind": "name",
+              "weight": 0.35,
+              "detail": "name sendInvite"
+            },
+            {
+              "kind": "claimed",
+              "weight": 0.1,
+              "detail": "PR description claims INV-2"
+            }
+          ]
+        },
+        {
+          "file": "test/invites.test.ts",
+          "line": 5,
+          "label": "test: stops an admin after 50 invites in a day",
+          "test": true,
+          "score": 0.91,
+          "signals": [
+            {
+              "kind": "test",
+              "weight": 0.9,
+              "detail": "shares admin, send, invit, day"
+            },
+            {
+              "kind": "claimed",
+              "weight": 0.1,
+              "detail": "PR description claims INV-2"
+            }
+          ]
+        },
+        {
+          "file": "src/invites/config.ts",
+          "line": 4,
+          "label": "MAX_INVITES_PER_DAY",
+          "test": false,
+          "score": 0.85,
+          "signals": [
+            {
+              "kind": "constant",
+              "weight": 0.85,
+              "detail": "MAX_INVITES_PER_DAY = 50"
+            }
+          ]
+        },
+        {
+          "file": "src/routes/invites.ts",
+          "line": 7,
+          "label": "invites.post /api/invites",
+          "test": false,
+          "score": 0.786,
+          "signals": [
+            {
+              "kind": "terms",
+              "weight": 0.762,
+              "detail": "shares admin, send, invit, workspac"
+            },
+            {
+              "kind": "claimed",
+              "weight": 0.1,
+              "detail": "PR description claims INV-2"
+            }
+          ]
+        },
+        {
+          "file": "src/emails/invite-email.ts",
+          "line": 4,
+          "label": "sendInviteEmail",
+          "test": false,
+          "score": 0.585,
+          "signals": [
+            {
+              "kind": "terms",
+              "weight": 0.494,
+              "detail": "shares send, invit, workspac"
+            },
+            {
+              "kind": "name",
+              "weight": 0.088,
+              "detail": "name sendInviteEmail"
+            },
+            {
+              "kind": "claimed",
+              "weight": 0.1,
+              "detail": "PR description claims INV-2"
+            }
+          ]
+        },
+        {
+          "file": "src/invites/service.ts",
+          "line": 28,
+          "label": "resendInvite",
+          "test": false,
+          "score": 0.562,
+          "signals": [
+            {
+              "kind": "terms",
+              "weight": 0.513,
+              "detail": "shares send, invit, day, workspac"
+            },
+            {
+              "kind": "claimed",
+              "weight": 0.1,
+              "detail": "PR description claims INV-2"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "n": 3,
+      "id": "INV-3",
+      "line": 16,
+      "section": "Sending invites",
+      "kind": "modal",
+      "text": "Invite links must expire after 14 days.",
+      "status": "contradicted",
+      "confidence": 0.798,
+      "tested": false,
+      "claimed": true,
+      "nominal": [
+        {
+          "value": 14,
+          "unit": "days",
+          "op": "eq",
+          "dimension": "time"
+        }
+      ],
+      "measurements": [
+        {
+          "constant": "INVITE_TTL_DAYS",
+          "expr": "7",
+          "value": "7 days",
+          "nominal": "14 days",
+          "pass": false,
+          "file": "src/invites/config.ts",
+          "line": 2,
+          "previous": "14 days"
+        }
+      ],
+      "evidence": [
+        {
+          "file": "src/invites/config.ts",
+          "line": 2,
+          "label": "INVITE_TTL_DAYS",
+          "test": false,
+          "score": 0.798,
+          "signals": [
+            {
+              "kind": "terms",
+              "weight": 0.655,
+              "detail": "shares invit, expir, day"
+            },
+            {
+              "kind": "name",
+              "weight": 0.35,
+              "detail": "name INVITE_TTL_DAYS"
+            },
+            {
+              "kind": "claimed",
+              "weight": 0.1,
+              "detail": "PR description claims INV-3"
+            },
+            {
+              "kind": "constant",
+              "weight": 0.85,
+              "detail": "INVITE_TTL_DAYS = 7"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "n": 4,
+      "id": "INV-4",
+      "line": 17,
+      "section": "Sending invites",
+      "kind": "modal",
+      "text": "Invite emails shall include the workspace name and the inviter's name.",
+      "status": "covered",
+      "confidence": 0.682,
+      "tested": false,
+      "claimed": true,
+      "nominal": [],
+      "measurements": [],
+      "evidence": [
+        {
+          "file": "src/emails/invite-email.ts",
+          "line": 4,
+          "label": "sendInviteEmail",
+          "test": false,
+          "score": 0.682,
+          "signals": [
+            {
+              "kind": "terms",
+              "weight": 0.56,
+              "detail": "shares invit, email, workspac, nam"
+            },
+            {
+              "kind": "name",
+              "weight": 0.088,
+              "detail": "name sendInviteEmail"
+            },
+            {
+              "kind": "path",
+              "weight": 0.12,
+              "detail": "path src/emails/invite-email.ts"
+            },
+            {
+              "kind": "claimed",
+              "weight": 0.1,
+              "detail": "PR description claims INV-4"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "n": 5,
+      "id": "INV-5",
+      "line": 18,
+      "section": "Sending invites",
+      "kind": "ears",
+      "text": "When an invite email bounces, the system shall mark the invite as undeliverable and keep it in the pending list.",
+      "status": "covered",
+      "confidence": 0.957,
+      "tested": false,
+      "claimed": true,
+      "nominal": [],
+      "measurements": [],
+      "evidence": [
+        {
+          "file": "src/invites/service.ts",
+          "line": 38,
+          "label": "markBounced",
+          "test": false,
+          "score": 0.957,
+          "signals": [
+            {
+              "kind": "identifier",
+              "weight": 0.8,
+              "detail": "names undeliverable"
+            },
+            {
+              "kind": "terms",
+              "weight": 0.634,
+              "detail": "shares invit, bounc, mark, undeliverabl"
+            },
+            {
+              "kind": "name",
+              "weight": 0.35,
+              "detail": "name markBounced"
+            },
+            {
+              "kind": "claimed",
+              "weight": 0.1,
+              "detail": "PR description claims INV-5"
+            }
+          ]
+        },
+        {
+          "file": "src/invites/service.ts",
+          "line": 42,
+          "label": "listPendingInvites",
+          "test": false,
+          "score": 0.88,
+          "signals": [
+            {
+              "kind": "identifier",
+              "weight": 0.8,
+              "detail": "names undeliverable"
+            },
+            {
+              "kind": "terms",
+              "weight": 0.331,
+              "detail": "shares invit, undeliverabl, pend"
+            },
+            {
+              "kind": "claimed",
+              "weight": 0.1,
+              "detail": "PR description claims INV-5"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "n": 6,
+      "id": "INV-6",
+      "line": 22,
+      "section": "Pending invites",
+      "kind": "modal",
+      "text": "Admins can resend a pending invite; resending resets the expiry window.",
+      "status": "covered",
+      "confidence": 0.91,
+      "tested": true,
+      "claimed": true,
+      "nominal": [],
+      "measurements": [],
+      "evidence": [
+        {
+          "file": "test/invites.test.ts",
+          "line": 10,
+          "label": "test: resend resets the expiry window",
+          "test": true,
+          "score": 0.91,
+          "signals": [
+            {
+              "kind": "test",
+              "weight": 0.9,
+              "detail": "shares resend, pend, invit, reset"
+            },
+            {
+              "kind": "claimed",
+              "weight": 0.1,
+              "detail": "PR description claims INV-6"
+            }
+          ]
+        },
+        {
+          "file": "src/invites/service.ts",
+          "line": 28,
+          "label": "resendInvite",
+          "test": false,
+          "score": 0.641,
+          "signals": [
+            {
+              "kind": "terms",
+              "weight": 0.387,
+              "detail": "shares resend, invit, expir"
+            },
+            {
+              "kind": "name",
+              "weight": 0.35,
+              "detail": "name resendInvite"
+            },
+            {
+              "kind": "claimed",
+              "weight": 0.1,
+              "detail": "PR description claims INV-6"
+            }
+          ]
+        },
+        {
+          "file": "src/routes/invites.ts",
+          "line": 16,
+          "label": "invites.post /api/invites/:id/resend",
+          "test": false,
+          "score": 0.62,
+          "signals": [
+            {
+              "kind": "terms",
+              "weight": 0.35,
+              "detail": "shares admin, resend, invit"
+            },
+            {
+              "kind": "name",
+              "weight": 0.35,
+              "detail": "name invites.post /api/invites/:id/resend"
+            },
+            {
+              "kind": "claimed",
+              "weight": 0.1,
+              "detail": "PR description claims INV-6"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "n": 7,
+      "id": "INV-7",
+      "line": 23,
+      "section": "Pending invites",
+      "kind": "modal",
+      "text": "Admins can revoke a pending invite with DELETE /api/invites/:id.",
+      "status": "covered",
+      "confidence": 0.931,
+      "tested": false,
+      "claimed": true,
+      "nominal": [],
+      "measurements": [],
+      "evidence": [
+        {
+          "file": "src/routes/invites.ts",
+          "line": 21,
+          "label": "invites.delete /api/invites/:id",
+          "test": false,
+          "score": 0.931,
+          "signals": [
+            {
+              "kind": "route",
+              "weight": 0.8,
+              "detail": "route /api/invites/:id"
+            },
+            {
+              "kind": "terms",
+              "weight": 0.617,
+              "detail": "shares admin, revok, invit, api"
+            },
+            {
+              "kind": "claimed",
+              "weight": 0.1,
+              "detail": "PR description claims INV-7"
+            }
+          ]
+        },
+        {
+          "file": "src/routes/invites.ts",
+          "line": 12,
+          "label": "invites.get /api/invites",
+          "test": false,
+          "score": 0.552,
+          "signals": [
+            {
+              "kind": "terms",
+              "weight": 0.502,
+              "detail": "shares admin, pend, invit, api"
+            },
+            {
+              "kind": "claimed",
+              "weight": 0.1,
+              "detail": "PR description claims INV-7"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "n": 8,
+      "id": "INV-8",
+      "line": 24,
+      "section": "Pending invites",
+      "kind": "modal",
+      "text": "The pending list shall show at most 25 invites per page.",
+      "status": "covered",
+      "confidence": 0.786,
+      "tested": false,
+      "claimed": true,
+      "nominal": [
+        {
+          "value": 25,
+          "unit": "invites",
+          "op": "max",
+          "dimension": "count"
+        }
+      ],
+      "measurements": [
+        {
+          "constant": "PENDING_INVITES_PAGE_SIZE",
+          "expr": "20",
+          "value": "20 invites",
+          "nominal": "≤ 25 invites",
+          "pass": true,
+          "file": "src/invites/config.ts",
+          "line": 5,
+          "previous": null
+        }
+      ],
+      "evidence": [
+        {
+          "file": "src/invites/service.ts",
+          "line": 42,
+          "label": "listPendingInvites",
+          "test": false,
+          "score": 0.786,
+          "signals": [
+            {
+              "kind": "terms",
+              "weight": 0.635,
+              "detail": "shares pend, invit, pag"
+            },
+            {
+              "kind": "name",
+              "weight": 0.35,
+              "detail": "name listPendingInvites"
+            },
+            {
+              "kind": "claimed",
+              "weight": 0.1,
+              "detail": "PR description claims INV-8"
+            }
+          ]
+        },
+        {
+          "file": "src/routes/invites.ts",
+          "line": 12,
+          "label": "invites.get /api/invites",
+          "test": false,
+          "score": 0.672,
+          "signals": [
+            {
+              "kind": "terms",
+              "weight": 0.635,
+              "detail": "shares pend, invit, pag"
+            },
+            {
+              "kind": "claimed",
+              "weight": 0.1,
+              "detail": "PR description claims INV-8"
+            }
+          ]
+        },
+        {
+          "file": "src/invites/config.ts",
+          "line": 5,
+          "label": "PENDING_INVITES_PAGE_SIZE",
+          "test": false,
+          "score": 0.659,
+          "signals": [
+            {
+              "kind": "terms",
+              "weight": 0.551,
+              "detail": "shares pend, invit, pag"
+            },
+            {
+              "kind": "name",
+              "weight": 0.156,
+              "detail": "name PENDING_INVITES_PAGE_SIZE"
+            },
+            {
+              "kind": "claimed",
+              "weight": 0.1,
+              "detail": "PR description claims INV-8"
+            },
+            {
+              "kind": "constant",
+              "weight": 0.85,
+              "detail": "PENDING_INVITES_PAGE_SIZE = 20"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "n": 9,
+      "id": "INV-9",
+      "line": 28,
+      "section": "Accepting an invite",
+      "kind": "ears",
+      "text": "When an invitee accepts, the system shall add them to the workspace with the Member role.",
+      "status": "covered",
+      "confidence": 0.865,
+      "tested": true,
+      "claimed": true,
+      "nominal": [],
+      "measurements": [],
+      "evidence": [
+        {
+          "file": "test/invites.test.ts",
+          "line": 22,
+          "label": "test: adds an accepted invitee as a member",
+          "test": true,
+          "score": 0.865,
+          "signals": [
+            {
+              "kind": "test",
+              "weight": 0.85,
+              "detail": "shares invit, accept, add, member"
+            },
+            {
+              "kind": "claimed",
+              "weight": 0.1,
+              "detail": "PR description claims INV-9"
+            }
+          ]
+        },
+        {
+          "file": "src/invites/service.ts",
+          "line": 46,
+          "label": "acceptInvite",
+          "test": false,
+          "score": 0.863,
+          "signals": [
+            {
+              "kind": "terms",
+              "weight": 0.765,
+              "detail": "shares invit, accept, workspac, member"
+            },
+            {
+              "kind": "name",
+              "weight": 0.35,
+              "detail": "name acceptInvite"
+            },
+            {
+              "kind": "claimed",
+              "weight": 0.1,
+              "detail": "PR description claims INV-9"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "n": 10,
+      "id": "INV-10",
+      "line": 29,
+      "section": "Accepting an invite",
+      "kind": "ears",
+      "text": "If the invite link has expired, the system shall show an \"Invite expired\" screen with a button to ask for a new invite.",
+      "status": "untouched",
+      "confidence": 0.155,
+      "tested": false,
+      "claimed": false,
+      "nominal": [],
+      "measurements": [],
+      "evidence": []
+    },
+    {
+      "n": 11,
+      "id": "INV-11",
+      "line": 30,
+      "section": "Accepting an invite",
+      "kind": "modal",
+      "text": "Invitees must set a password of at least 12 characters.",
+      "status": "covered",
+      "confidence": 0.798,
+      "tested": false,
+      "claimed": true,
+      "nominal": [
+        {
+          "value": 12,
+          "unit": "characters",
+          "op": "min",
+          "dimension": "count"
+        }
+      ],
+      "measurements": [
+        {
+          "constant": "MIN_PASSWORD_LENGTH",
+          "expr": "12",
+          "value": "12 characters",
+          "nominal": "≥ 12 characters",
+          "pass": true,
+          "file": "src/auth/password.ts",
+          "line": 1,
+          "previous": null
+        }
+      ],
+      "evidence": [
+        {
+          "file": "src/auth/password.ts",
+          "line": 1,
+          "label": "MIN_PASSWORD_LENGTH",
+          "test": false,
+          "score": 0.798,
+          "signals": [
+            {
+              "kind": "terms",
+              "weight": 0.72,
+              "detail": "shares password, character"
+            },
+            {
+              "kind": "name",
+              "weight": 0.088,
+              "detail": "name MIN_PASSWORD_LENGTH"
+            },
+            {
+              "kind": "path",
+              "weight": 0.12,
+              "detail": "path src/auth/password.ts"
+            },
+            {
+              "kind": "claimed",
+              "weight": 0.1,
+              "detail": "PR description claims INV-11"
+            },
+            {
+              "kind": "constant",
+              "weight": 0.85,
+              "detail": "MIN_PASSWORD_LENGTH = 12"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "n": 12,
+      "id": "INV-12",
+      "line": 34,
+      "section": "Roles and seats",
+      "kind": "modal",
+      "text": "Only Owners and Admins can change a member's role.",
+      "status": "untouched",
+      "confidence": 0.375,
+      "tested": false,
+      "claimed": false,
+      "nominal": [],
+      "measurements": [],
+      "evidence": []
+    },
+    {
+      "n": 13,
+      "id": "INV-13",
+      "line": 35,
+      "section": "Roles and seats",
+      "kind": "modal",
+      "text": "Invited Viewers shall not count toward billed seats.",
+      "status": "untouched",
+      "confidence": 0.125,
+      "tested": false,
+      "claimed": false,
+      "nominal": [],
+      "measurements": [],
+      "evidence": []
+    },
+    {
+      "n": 14,
+      "id": "INV-14",
+      "line": 39,
+      "section": "Non-functional requirements",
+      "kind": "modal",
+      "text": "The create-invite endpoint shall respond within 300 ms at p95.",
+      "status": "untouched",
+      "confidence": 0,
+      "tested": false,
+      "claimed": false,
+      "nominal": [
+        {
+          "value": 300,
+          "unit": "ms",
+          "op": "max",
+          "dimension": "time"
+        }
+      ],
+      "measurements": [],
+      "evidence": []
+    },
+    {
+      "n": 15,
+      "id": "INV-15",
+      "line": 40,
+      "section": "Non-functional requirements",
+      "kind": "modal",
+      "text": "Invite tokens shall contain at least 32 bytes of randomness.",
+      "status": "covered",
+      "confidence": 0.71,
+      "tested": false,
+      "claimed": true,
+      "nominal": [
+        {
+          "value": 32,
+          "unit": "bytes",
+          "op": "min",
+          "dimension": "size"
+        }
+      ],
+      "measurements": [
+        {
+          "constant": "INVITE_TOKEN_BYTES",
+          "expr": "32",
+          "value": "32 bytes",
+          "nominal": "≥ 32 bytes",
+          "pass": true,
+          "file": "src/invites/config.ts",
+          "line": 6,
+          "previous": null
+        }
+      ],
+      "evidence": [
+        {
+          "file": "src/invites/config.ts",
+          "line": 6,
+          "label": "INVITE_TOKEN_BYTES",
+          "test": false,
+          "score": 0.71,
+          "signals": [
+            {
+              "kind": "terms",
+              "weight": 0.505,
+              "detail": "shares invit, token, byt"
+            },
+            {
+              "kind": "name",
+              "weight": 0.35,
+              "detail": "name INVITE_TOKEN_BYTES"
+            },
+            {
+              "kind": "claimed",
+              "weight": 0.1,
+              "detail": "PR description claims INV-15"
+            },
+            {
+              "kind": "constant",
+              "weight": 0.85,
+              "detail": "INVITE_TOKEN_BYTES = 32"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "n": 16,
+      "id": "AC-1",
+      "line": 45,
+      "section": "Acceptance criteria",
+      "kind": "scenario",
+      "text": "Expired invite link: Given an invite that was sent 15 days ago When the invitee opens the invite link Then they see the \"Invite expired\" screen And they can ask the admin for a new invite",
+      "status": "untouched",
+      "confidence": 0.455,
+      "tested": false,
+      "claimed": false,
+      "nominal": [],
+      "measurements": [],
+      "evidence": []
+    }
+  ],
+  "unspecified": [
+    {
+      "file": "src/invites/domain-allowlist.ts",
+      "status": "added",
+      "lines": 6,
+      "chunks": [
+        {
+          "start": 4,
+          "end": 10,
+          "label": "autoJoinByDomain",
+          "excerpt": [
+            "export async function autoJoinByDomain(user: User) {",
+            "  const domain = user.email.split(\"@\")[1].toLowerCase();",
+            "  const workspace = await db.workspaces.findOne({ verifiedDomains: domain });",
+            "  if (!workspace || !workspace.autoJoinEnabled) return null;",
+            "  await db.members.insert({ workspaceId: workspace.id, userId: user.id, role: \"member\" });",
+            "  return workspace;",
+            "}"
+          ]
+        }
+      ],
+      "wholeFile": true
+    },
+    {
+      "file": "src/analytics/track.ts",
+      "status": "added",
+      "lines": 4,
+      "chunks": [
+        {
+          "start": 3,
+          "end": 6,
+          "label": "trackInviteSent",
+          "excerpt": [
+            "export function trackInviteSent(workspaceId: string, channel: \"email\" | \"link\") {",
+            "  analytics.capture(\"invite_sent\", { workspaceId, channel });",
+            "}"
+          ]
+        },
+        {
+          "start": 7,
+          "end": 9,
+          "label": "trackInviteAccepted",
+          "excerpt": [
+            "export function trackInviteAccepted(workspaceId: string, daysToAccept: number) {",
+            "  analytics.capture(\"invite_accepted\", { workspaceId, daysToAccept });",
+            "}"
+          ]
+        }
+      ],
+      "wholeFile": true
+    }
+  ],
+  "specChanged": null,
+  "claimedMissing": [],
+  "llm": []
+}

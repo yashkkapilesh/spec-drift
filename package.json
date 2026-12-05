@@ -1,0 +1,56 @@
+{
+  "name": "spec-drift",
+  "version": "0.1.0",
+  "description": "Did we build what we specified? Inspects a PR, commit range or diff against its spec: covered, out of tolerance, changed but unspecified, and untouched requirements, with a spec fidelity score. CLI, GitHub Action and Agent Skill.",
+  "type": "module",
+  "bin": {
+    "spec-drift": "bin/spec-drift.js"
+  },
+  "main": "./src/index.js",
+  "exports": {
+    ".": "./src/index.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "bin/",
+    "src/",
+    "skill/",
+    "examples/team-invites/",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test",
+    "lint": "node scripts/lint.js",
+    "check": "npm run lint && npm test",
+    "examples": "node scripts/build-examples.js",
+    "demo": "node bin/spec-drift.js demo"
+  },
+  "keywords": [
+    "spec",
+    "prd",
+    "requirements",
+    "traceability",
+    "pull-request",
+    "code-review",
+    "github-action",
+    "product-management",
+    "spec-driven-development",
+    "acceptance-criteria",
+    "sarif"
+  ],
+  "author": "yashkkapilesh",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/yashkkapilesh/spec-drift.git"
+  },
+  "bugs": {
+    "url": "https://github.com/yashkkapilesh/spec-drift/issues"
+  },
+  "homepage": "https://github.com/yashkkapilesh/spec-drift#readme"
+}

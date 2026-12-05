@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "spec-drift",
+          "version": "0.1.0",
+          "informationUri": "https://github.com/yashkkapilesh/spec-drift",
+          "rules": [
+            {
+              "id": "out-of-tolerance",
+              "name": "Out of tolerance",
+              "shortDescription": {
+                "text": "The code sets a value the spec does not allow"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              }
+            },
+            {
+              "id": "unspecified-change",
+              "name": "Changed but not in the spec",
+              "shortDescription": {
+                "text": "Changed code that no requirement describes"
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              }
+            },
+            {
+              "id": "untouched-requirement",
+              "name": "Specified but not touched",
+              "shortDescription": {
+                "text": "A requirement the change does not touch"
+              },
+              "defaultConfiguration": {
+                "level": "note"
+              }
+            }
+          ]
+        }
+      },
+      "results": []
+    }
+  ]
+}

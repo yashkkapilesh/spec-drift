@@ -1,0 +1,63 @@
+diff --git a/src/checkout/coupons.py b/src/checkout/coupons.py
+index 9d20126..8ea8229 100644
+--- a/src/checkout/coupons.py
++++ b/src/checkout/coupons.py
+@@ -1 +1,29 @@
+ """Coupon codes at checkout."""
++from datetime import date
++
++MAX_DISCOUNT_PERCENT = 50
++MAX_COUPONS_PER_ORDER = 1
++
++
++class CouponError(Exception):
++    pass
++
++
++def normalize_code(code: str) -> str:
++    # Coupon codes are case-insensitive: "spring10" and "SPRING10" are the same code.
++    return code.strip().upper()
++
++
++def apply_coupon(order, code: str, coupons, today: date):
++    coupon = coupons.get(normalize_code(code))
++    if coupon is None:
++        raise CouponError("This code is not valid")
++    if coupon.expires_on < today:
++        raise CouponError("This code has expired")
++    if len(order.coupons) >= MAX_COUPONS_PER_ORDER:
++        raise CouponError("Only one coupon per order")
++    discount = min(coupon.percent, MAX_DISCOUNT_PERCENT)
++    order.coupons.append(coupon.code)
++    order.discount = round(order.subtotal * discount / 100, 2)
++    order.total = order.subtotal - order.discount
++    return order
+diff --git a/tests/test_coupons.py b/tests/test_coupons.py
+new file mode 100644
+index 0000000..3e9d629
+--- /dev/null
++++ b/tests/test_coupons.py
+@@ -0,0 +1,23 @@
++from datetime import date
++
++from checkout.coupons import CouponError, apply_coupon
++
++
++def test_valid_coupon_reduces_the_order_total(order, coupons):
++    apply_coupon(order, "SPRING10", coupons, date(2026, 4, 1))
++    assert order.total == 90
++
++
++def test_coupon_codes_are_case_insensitive(order, coupons):
++    apply_coupon(order, "spring10", coupons, date(2026, 4, 1))
++    assert order.coupons == ["SPRING10"]
++
++
++def test_expired_coupon_is_rejected(order, coupons):
++    with pytest.raises(CouponError, match="expired"):
++        apply_coupon(order, "WINTER", coupons, date(2026, 4, 1))
++
++
++def test_discount_is_capped_at_half_the_subtotal(order, coupons):
++    apply_coupon(order, "HALFPLUS", coupons, date(2026, 4, 1))
++    assert order.discount == order.subtotal / 2

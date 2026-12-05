@@ -1,0 +1,6 @@
+{
+  "name": "spec-drift",
+  "description": "Did we build what we specified? spec-drift inspects a PR against its spec like a machinist's inspection report: requirements in tolerance, values out of tolerance (spec says 14 days, code says 7), changes no requirement describes, and a spec fidelity score. CLI + GitHub Action, PR comment, SARIF. Local, zero deps.",
+  "topics": ["product-management", "spec-driven-development", "requirements", "traceability", "pull-requests", "code-review", "github-action", "prd", "acceptance-criteria", "sarif", "cli", "developer-tools"],
+  "homepage": ""
+}

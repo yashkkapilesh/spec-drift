@@ -1,0 +1,48 @@
+spec-drift  Team invites
+PR #142 against docs/specs/team-invites.md (link in PR description)
+
+INV-3 is out of tolerance
+Spec fidelity 77%. 10 in tolerance, 1 out of tolerance, 2 unspecified files, 5
+untouched.
+
+  No. ID       Requirement                            Gauge        Result
+    1 INV-1    Admins must be able to invite teamma…  go           accept
+    2 INV-2    An admin can send at most 50 invites…  ━━━━━●─────  accept
+               nominal ≤ 50 invites, measured 50 invites
+    3 INV-3    Invite links must expire after 14 da…  ───●─┼─────  reject
+               nominal 14 days, measured 7 days
+    4 INV-4    Invite emails shall include the work…  go           accept
+    5 INV-5    When an invite email bounces, the sy…  go           accept
+    6 INV-6    Admins can resend a pending invite;…   go           accept
+    7 INV-7    Admins can revoke a pending invite w…  go           accept
+    8 INV-8    The pending list shall show at most…   ━━━━●┼─────  accept
+               nominal ≤ 25 invites, measured 20 invites
+    9 INV-9    When an invitee accepts, the system…   go           accept
+   10 INV-10   If the invite link has expired, the…   ·            not inspected
+   11 INV-11   Invitees must set a password of at l…  ─────●━━━━━  accept
+               nominal ≥ 12 characters, measured 12 characters
+   12 INV-12   Only Owners and Admins can change a…   ·            not inspected
+   13 INV-13   Invited Viewers shall not count towa…  ·            not inspected
+   14 INV-14   The create-invite endpoint shall res…  ━━━━━┼─────  not inspected
+   15 INV-15   Invite tokens shall contain at least…  ─────●━━━━━  accept
+               nominal ≥ 32 bytes, measured 32 bytes
+   16 AC-1     Expired invite link: Given an invite…  ·            not inspected
+
+Out of tolerance  1
+
+  INV-3   Invite links must expire after 14 days.
+          spec  14 days         docs/specs/team-invites.md:16
+          code  7 days          src/invites/config.ts:2  (was 14 days)
+          Fix: Set INVITE_TTL_DAYS back to 14 days, or, if 7 days is the new
+          decision, update INV-3 in the spec in this PR so the two agree.
+
+Changed but not in the spec  2
+
+  U1  src/invites/domain-allowlist.ts  new file, 6 lines
+      autoJoinByDomain  L4-10
+  U2  src/analytics/track.ts  new file, 4 lines
+      trackInviteSent  L3-6
+      trackInviteAccepted  L7-9
+
+Not touched  5   INV-10, INV-12, INV-13, INV-14, AC-1: not counted; add
+                 --expect-all to count them.

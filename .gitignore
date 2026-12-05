@@ -1,0 +1,9 @@
+node_modules/
+coverage/
+*.log
+.DS_Store
+/demo-out/
+/tmp/
+*.tgz
+.env
+.env.*

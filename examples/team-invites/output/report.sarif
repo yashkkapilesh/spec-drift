@@ -1,0 +1,201 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "spec-drift",
+          "version": "0.1.0",
+          "informationUri": "https://github.com/yashkkapilesh/spec-drift",
+          "rules": [
+            {
+              "id": "out-of-tolerance",
+              "name": "Out of tolerance",
+              "shortDescription": {
+                "text": "The code sets a value the spec does not allow"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              }
+            },
+            {
+              "id": "unspecified-change",
+              "name": "Changed but not in the spec",
+              "shortDescription": {
+                "text": "Changed code that no requirement describes"
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              }
+            },
+            {
+              "id": "untouched-requirement",
+              "name": "Specified but not touched",
+              "shortDescription": {
+                "text": "A requirement the change does not touch"
+              },
+              "defaultConfiguration": {
+                "level": "note"
+              }
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "out-of-tolerance",
+          "level": "error",
+          "message": {
+            "text": "INV-3: spec says 14 days, code sets 7 days (INVITE_TTL_DAYS). Set INVITE_TTL_DAYS back to 14 days, or, if 7 days is the new decision, update INV-3 in the spec in this PR so the two agree."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/invites/config.ts"
+                },
+                "region": {
+                  "startLine": 2
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "untouched-requirement",
+          "level": "note",
+          "message": {
+            "text": "INV-10 is not touched by this change: If the invite link has expired, the system shall show an \"Invite expired\" screen with a button to ask for a new invite."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "docs/specs/team-invites.md"
+                },
+                "region": {
+                  "startLine": 29
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "untouched-requirement",
+          "level": "note",
+          "message": {
+            "text": "INV-12 is not touched by this change: Only Owners and Admins can change a member's role."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "docs/specs/team-invites.md"
+                },
+                "region": {
+                  "startLine": 34
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "untouched-requirement",
+          "level": "note",
+          "message": {
+            "text": "INV-13 is not touched by this change: Invited Viewers shall not count toward billed seats."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "docs/specs/team-invites.md"
+                },
+                "region": {
+                  "startLine": 35
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "untouched-requirement",
+          "level": "note",
+          "message": {
+            "text": "INV-14 is not touched by this change: The create-invite endpoint shall respond within 300 ms at p95."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "docs/specs/team-invites.md"
+                },
+                "region": {
+                  "startLine": 39
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "untouched-requirement",
+          "level": "note",
+          "message": {
+            "text": "AC-1 is not touched by this change: Expired invite link: Given an invite that was sent 15 days ago When the invitee opens the invite link Then they see the \"Invite expired\" screen And they can ask the admin for a new invite"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "docs/specs/team-invites.md"
+                },
+                "region": {
+                  "startLine": 45
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "unspecified-change",
+          "level": "warning",
+          "message": {
+            "text": "6 changed lines with no requirement in docs/specs/team-invites.md. Add it to the spec or split it into its own PR."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/invites/domain-allowlist.ts"
+                },
+                "region": {
+                  "startLine": 4
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "unspecified-change",
+          "level": "warning",
+          "message": {
+            "text": "4 changed lines with no requirement in docs/specs/team-invites.md. Add it to the spec or split it into its own PR."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/analytics/track.ts"
+                },
+                "region": {
+                  "startLine": 3
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

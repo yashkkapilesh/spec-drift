@@ -1,0 +1,5 @@
+feat(checkout): apply coupon codes on the payment step
+
+Codes are case-insensitive, expire, and one coupon applies per order.
+
+Spec: specs/coupons.feature

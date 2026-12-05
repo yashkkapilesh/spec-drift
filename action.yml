@@ -1,0 +1,87 @@
+name: 'spec-drift'
+description: 'Did we build what we specified? Inspect a pull request against its spec: spec fidelity, out-of-tolerance values, unspecified changes. PR comment and SARIF.'
+author: 'yashkkapilesh'
+branding:
+  icon: 'crosshair'
+  color: 'green'
+inputs:
+  spec:
+    description: 'Path to the spec. Empty = find it from a "Spec:" trailer, a link in the PR description, or .spec-drift.json.'
+    required: false
+    default: ''
+  base:
+    description: 'Base ref to diff against (default: the pull request base branch).'
+    required: false
+    default: ''
+  fail-under:
+    description: 'Fail when spec fidelity (%) is below this. Empty = no gate.'
+    required: false
+    default: ''
+  max-contradictions:
+    description: 'Fail when more requirements than this are out of tolerance. Empty = no gate.'
+    required: false
+    default: ''
+  max-unspecified:
+    description: 'Fail when more files than this change without a requirement. Empty = no gate.'
+    required: false
+    default: ''
+  expect-all:
+    description: 'Count untouched requirements against fidelity.'
+    required: false
+    default: 'false'
+  comment:
+    description: 'Post or update one PR comment with the report (needs pull-requests: write).'
+    required: false
+    default: 'true'
+  sarif:
+    description: 'Write a SARIF file to this path (upload it with github/codeql-action/upload-sarif).'
+    required: false
+    default: ''
+  token:
+    description: 'Token used only to post the PR comment.'
+    required: false
+    default: ${{ github.token }}
+outputs:
+  fidelity:
+    description: 'Spec fidelity in percent (empty when nothing was inspected).'
+    value: ${{ steps.run.outputs.fidelity }}
+runs:
+  using: 'composite'
+  steps:
+    - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+      with:
+        node-version: '22'
+    - id: run
+      name: Inspect the pull request against its spec
+      shell: bash
+      env:
+        SD: ${{ github.action_path }}/bin/spec-drift.js
+        SPEC: ${{ inputs.spec }}
+        BASE: ${{ inputs.base || github.base_ref }}
+        FAIL_UNDER: ${{ inputs.fail-under }}
+        MAX_CONTRADICTIONS: ${{ inputs.max-contradictions }}
+        MAX_UNSPECIFIED: ${{ inputs.max-unspecified }}
+        EXPECT_ALL: ${{ inputs.expect-all }}
+        COMMENT: ${{ inputs.comment }}
+        SARIF: ${{ inputs.sarif }}
+        GITHUB_TOKEN: ${{ inputs.token }}
+      run: |
+        set -uo pipefail
+        if [[ -z "$BASE" ]]; then echo "spec-drift: no base ref (run on pull_request or set base)"; exit 2; fi
+        git fetch --no-tags --depth=200 origin "$BASE" >/dev/null 2>&1 || true
+        out="$RUNNER_TEMP/spec-drift"
+        args=(check --range "origin/$BASE...HEAD" --out "$out" --no-color)
+        [[ -n "$SPEC" ]] && args+=(--spec "$SPEC")
+        [[ -n "$FAIL_UNDER" ]] && args+=(--fail-under "$FAIL_UNDER")
+        [[ -n "$MAX_CONTRADICTIONS" ]] && args+=(--max-contradictions "$MAX_CONTRADICTIONS")
+        [[ -n "$MAX_UNSPECIFIED" ]] && args+=(--max-unspecified "$MAX_UNSPECIFIED")
+        [[ "$EXPECT_ALL" == "true" ]] && args+=(--expect-all)
+        [[ "$COMMENT" == "true" ]] && args+=(--comment)
+        node "$SD" "${args[@]}"
+        code=$?
+        if [[ -f "$out/report.md" ]]; then
+          cat "$out/report.md" >> "$GITHUB_STEP_SUMMARY"
+          echo "fidelity=$(node -e "const j=require(process.argv[1]);process.stdout.write(String(j.summary.fidelity??''))" "$out/report.json")" >> "$GITHUB_OUTPUT"
+          [[ -n "$SARIF" ]] && cp "$out/report.sarif" "$SARIF"
+        fi
+        exit $code
