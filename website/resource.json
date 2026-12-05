@@ -1,0 +1,17 @@
+{
+  "id": "spec-drift",
+  "title": "Spec Drift",
+  "category": "requirements-specs",
+  "summary": "Check whether the change matches the spec.",
+  "useCase": "Inspect a pull-request diff against a product specification to find implemented requirements, numeric values outside tolerance and changes without a stated requirement.",
+  "output": "Spec fidelity, requirement inspection findings, HTML/Markdown/JSON/SARIF reports, a PR comment and SVG share card.",
+  "platform": "Node CLI + GitHub Action",
+  "type": "tool",
+  "rank": -64,
+  "helpers": [],
+  "image": "assets/tools/spec-drift-900.webp",
+  "imageAlt": "Conceptual editorial cover for Spec Drift.",
+  "repository": "https://github.com/yashkkapilesh/spec-drift",
+  "download": "downloads/tools/spec-drift-source.zip",
+  "page": "resources/spec-drift.html"
+}
