@@ -1,3 +1,4 @@
+import { enhanceHtml } from './presentation.js';
 // Self-contained, XSS-safe HTML inspection report.
 import { esc, pl } from '../util.js';
 import { VERSION } from '../version.js';
@@ -54,7 +55,7 @@ function statusCell(c) {
  * The full HTML report.
  * @param {Report} r
  */
-export function toHtml(r) {
+function raw_toHtml(r) {
   const s = r.summary;
   const bad = r.characteristics.filter((c) => c.status === 'contradicted');
   const ok = r.characteristics.filter((c) => c.status === 'covered');
@@ -248,3 +249,5 @@ ${notes}
 `;
 }
 
+
+export function toHtml(...args) { return enhanceHtml(raw_toHtml(...args)); }
